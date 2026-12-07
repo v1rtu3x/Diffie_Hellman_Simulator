@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function DHVisualizationPanel({ session }) {
+export default function DHVisualizationPanel({ session, revealSecrets = true }) {
   if (!session) {
     return null;
   }
@@ -41,13 +41,13 @@ export default function DHVisualizationPanel({ session }) {
         <div>
           <h3>ESP32-A</h3>
           <div>Public key: {aPub ?? "-"}</div>
-          <div>Shared secret: {aSecret ?? "-"}</div>
+          <div>Shared secret: {revealSecrets ? aSecret ?? "-" : "hidden"}</div>
         </div>
 
         <div>
           <h3>ESP32-B</h3>
           <div>Public key: {bPub ?? "-"}</div>
-          <div>Shared secret: {bSecret ?? "-"}</div>
+          <div>Shared secret: {revealSecrets ? bSecret ?? "-" : "hidden"}</div>
         </div>
       </div>
 
