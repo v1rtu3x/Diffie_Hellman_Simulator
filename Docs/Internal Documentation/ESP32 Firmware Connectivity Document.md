@@ -1,7 +1,8 @@
-
 ## 1. Project Overview
 
-This project demonstrates a full Diffie-Hellman exchange using:
+This document describes the educational, two-board demonstration. The default values `p=23` and `g=5` are intentionally tiny; bare Diffie–Hellman does not authenticate peers or prevent a man-in-the-middle attack. A matching shared value is not proof of a production-secure protocol, and the current transport has no authentication or TLS.
+
+The project demonstrates a Diffie-Hellman exchange using:
 
 * Embedded systems (ESP32)
 * Backend orchestration
@@ -11,18 +12,18 @@ This project demonstrates a full Diffie-Hellman exchange using:
 
 ## Why this matters
 
-* Shows real cryptography principles
-* Demonstrates distributed systems
-* Highlights secure communication
+* Shows the arithmetic and message flow of a key exchange
+* Demonstrates a small distributed system with a laptop relay
+* Highlights where a demo transport still needs production controls
 
 ---
 
 ## Key Achievements
 
-* End-to-end exchange ✔
-* Visualization ✔
-* Robust recovery ✔
-* Demo-ready ✔
+* End-to-end exchange path implemented
+* Visualization implemented
+* Reconnection and watchdog paths implemented
+* Hardware result requires two configured, connected boards
 
 ---
 
@@ -86,26 +87,11 @@ Controls the device lifecycle:
 ## 4. Firmware Project Structure
 
 ```
-firmware/
-├── src/
-│ ├── main.cpp
-│ ├── app_controller.cpp
-│ ├── wifi_manager.cpp
-│ ├── transport_client.cpp
-│ ├── message_codec.cpp
-│ ├── state_machine.cpp
-│ └── event_reporter.cpp
-├── include/
-│ ├── config.h
-│ ├── protocol.h
-│ ├── types.h
-│ ├── wifi_manager.h
-│ ├── transport_client.h
-│ ├── message_codec.h
-│ ├── state_machine.h
-│ └── event_reporter.h
-├── platformio.ini
-└── README.md
+ESP32_FW/
+├── src/                 # main controller and protocol/state modules
+├── include/             # config, headers, and ignored secrets.h
+├── platformio.ini       # esp32_a and esp32_b environments
+└── include/secrets.h.example
 ```
 ---
 
@@ -113,7 +99,7 @@ firmware/
 
 All configuration is centralized in `config.h`.
 ### 5.1 Parameters
-- `DEVICE_ID` – unique identifier for ESP32-A or ESP32-B
+- `DEVICE_ID` – compile-time identity, `ESP32-A` or `ESP32-B`
 - `WIFI_SSID` – laptop hotspot SSID
 - `WIFI_PASSWORD` – hotspot password
 - `BACKEND_IP` – laptop IP address
@@ -121,8 +107,8 @@ All configuration is centralized in `config.h`.
 
 ### 5.2 Compile-Time Identity
 Each device is built with a different `DEVICE_ID`:
-- ESP32-A → `DEVICE_ID = "A"`
-- ESP32-B → `DEVICE_ID = "B"`
+- ESP32-A → `DEVICE_ID = "ESP32-A"`
+- ESP32-B → `DEVICE_ID = "ESP32-B"`
 
 ---
 
@@ -205,7 +191,7 @@ State transitions are triggered by:
 
 ### 9.3 Error Handling
 - Invalid message detection
-- Timeout handling
+- Backend watchdog handling (`DEVICE_RESPONSE_TIMEOUT` after 20 seconds without progress)
 - Retry mechanisms
 ---
 ## 10. Event Reporting
@@ -232,4 +218,4 @@ The ESP32 firmware is designed as a modular, shared codebase that enables both d
 - Execute a synchronized Diffie-Hellman exchange
 - Provide real-time event feedback
 
-This architecture ensures consistency, scalability, and ease of debugging across both ESP32 nodes.
+This architecture keeps the two demo identities on one firmware codebase and makes the message/state flow observable. It is not a production authentication or secure-transport design.
